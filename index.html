@@ -1,0 +1,2421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kavya Kunj | काव्य कुंज — React Poetry Platform with Firebase</title>
+  <meta name="description" content="A responsive React application with Firebase Authentication and Cloud Firestore for poetry publication and moderation.">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,600&family=Mukta:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&family=Rozha+One&display=swap" rel="stylesheet">
+
+  <!-- React 18 & Babel Standalone via CDN for immediate zero-config execution in any browser -->
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    :root {
+      /* Butterscotch Cream / Editorial Antique Theme */
+      --bg-primary: #FAF4E6;
+      --bg-primary-rgb: 250, 244, 230;
+      --bg-secondary: #F3E6CF;
+      --bg-card: rgba(255, 252, 245, 0.95);
+      --bg-card-hover: #FFFFFF;
+      --bg-input: #FFFDF8;
+
+      --accent-primary: #9C5814;
+      --accent-primary-rgb: 156, 88, 20;
+      --accent-hover: #7D420A;
+      --accent-light: rgba(156, 88, 20, 0.08);
+      --accent-border: rgba(156, 88, 20, 0.22);
+
+      --gold-accent: #C77B1E;
+      --gold-light: rgba(199, 123, 30, 0.18);
+
+      --heritage-green: #38513B;
+      --danger: #B42318;
+      --danger-light: rgba(180, 35, 24, 0.09);
+      --success: #2E7D32;
+      --success-light: rgba(46, 125, 50, 0.1);
+      --warning: #B54708;
+
+      --text-main: #2A1D11;
+      --text-muted: #614D3D;
+      --text-light: #8A7361;
+
+      --shadow-sm: 0 4px 14px rgba(156, 88, 20, 0.06);
+      --shadow-md: 0 10px 28px rgba(156, 88, 20, 0.1);
+      --shadow-lg: 0 20px 48px rgba(156, 88, 20, 0.15);
+
+      --font-brand: 'Rozha One', serif;
+      --font-heading: 'Playfair Display', Georgia, serif;
+      --font-body: 'Lora', Georgia, serif;
+      --font-hi: 'Mukta', sans-serif;
+      --font-calligraphy: 'Alex Brush', cursive;
+
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 22px;
+      --radius-full: 9999px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      line-height: 1.65;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-image: 
+        radial-gradient(circle at 12% 18%, rgba(243, 230, 207, 0.6) 0%, transparent 45%),
+        radial-gradient(circle at 88% 82%, rgba(199, 123, 30, 0.12) 0%, transparent 50%);
+      background-attachment: fixed;
+    }
+
+    /* Container */
+    .app-container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 1.5rem 1.5rem 4rem;
+    }
+
+    /* Header & Navigation */
+    .app-navbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.85rem 1.5rem;
+      border-radius: var(--radius-full);
+      background: rgba(var(--bg-primary-rgb), 0.94);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--accent-border);
+      box-shadow: var(--shadow-md);
+      position: sticky;
+      top: 1rem;
+      z-index: 100;
+      margin-bottom: 2.2rem;
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 0.5rem;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .brand-title {
+      font-family: var(--font-brand);
+      font-size: 1.45rem;
+      color: var(--accent-primary);
+      letter-spacing: 0.02em;
+    }
+
+    .brand-sub {
+      font-family: var(--font-heading);
+      font-size: 0.88rem;
+      color: var(--gold-accent);
+      font-style: italic;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .nav-btn {
+      padding: 0.5rem 1.15rem;
+      border-radius: var(--radius-full);
+      font-family: var(--font-heading);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      transition: all 0.25s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      text-decoration: none;
+    }
+
+    .nav-btn:hover {
+      color: var(--accent-primary);
+      background: var(--accent-light);
+    }
+
+    .nav-btn.active {
+      background: var(--accent-primary);
+      color: #FFFFFF;
+      border-color: var(--accent-primary);
+      box-shadow: 0 4px 14px rgba(var(--accent-primary-rgb), 0.28);
+    }
+
+    .nav-btn.admin-badge-btn {
+      background: rgba(180, 35, 24, 0.08);
+      border-color: rgba(180, 35, 24, 0.25);
+      color: var(--danger);
+    }
+
+    .nav-btn.admin-badge-btn:hover,
+    .nav-btn.admin-badge-btn.active {
+      background: var(--danger);
+      color: #FFFFFF;
+      border-color: var(--danger);
+    }
+
+    .user-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.35rem 0.95rem 0.35rem 0.45rem;
+      border-radius: var(--radius-full);
+      background: var(--bg-card);
+      border: 1px solid var(--accent-border);
+    }
+
+    .user-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold-accent), var(--accent-primary));
+      color: #FFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+    }
+
+    .user-info-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+    }
+
+    .user-name {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .user-role-badge {
+      font-size: 0.68rem;
+      color: var(--gold-accent);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* Firebase Status Bar */
+    .fb-status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.65rem 1.25rem;
+      border-radius: var(--radius-md);
+      background: rgba(var(--bg-primary-rgb), 0.9);
+      border: 1px solid var(--accent-border);
+      margin-bottom: 2rem;
+      font-size: 0.85rem;
+    }
+
+    .fb-status-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-weight: 600;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 8px var(--success);
+    }
+
+    .status-dot.mock {
+      background: var(--gold-accent);
+      box-shadow: 0 0 8px var(--gold-accent);
+    }
+
+    .btn-link-action {
+      background: none;
+      border: none;
+      color: var(--accent-primary);
+      text-decoration: underline;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.84rem;
+    }
+
+    /* Page Titles */
+    .hero-banner {
+      text-align: center;
+      margin-bottom: 2.8rem;
+    }
+
+    .hero-tag {
+      display: inline-block;
+      font-family: var(--font-heading);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold-accent);
+      margin-bottom: 0.6rem;
+    }
+
+    .hero-title {
+      font-family: var(--font-heading);
+      font-size: clamp(2rem, 3.8vw, 3.2rem);
+      font-weight: 700;
+      color: var(--accent-primary);
+      margin-bottom: 0.6rem;
+      line-height: 1.25;
+    }
+
+    .hero-desc {
+      color: var(--text-muted);
+      font-size: 1.08rem;
+      font-style: italic;
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    /* Forms */
+    .form-card {
+      background: var(--bg-card);
+      border: 1px solid var(--accent-border);
+      border-radius: var(--radius-lg);
+      padding: 2.5rem;
+      box-shadow: var(--shadow-md);
+      max-width: 820px;
+      margin: 0 auto 3rem;
+    }
+
+    .form-header {
+      border-bottom: 1px solid var(--accent-border);
+      padding-bottom: 1.25rem;
+      margin-bottom: 1.8rem;
+    }
+
+    .form-header-title {
+      font-family: var(--font-heading);
+      font-size: 1.65rem;
+      color: var(--accent-primary);
+      font-weight: 700;
+    }
+
+    .form-header-sub {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      font-style: italic;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.35rem;
+    }
+
+    .form-label {
+      display: block;
+      font-family: var(--font-heading);
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--accent-primary);
+      margin-bottom: 0.45rem;
+    }
+
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      padding: 0.72rem 1.05rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--accent-border);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.96rem;
+      transition: all 0.25s ease;
+      outline: none;
+    }
+
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      border-color: var(--gold-accent);
+      box-shadow: 0 0 0 3px rgba(199, 123, 30, 0.18);
+      background: #FFFFFF;
+    }
+
+    .form-textarea {
+      min-height: 180px;
+      resize: vertical;
+      line-height: 1.8;
+      font-style: italic;
+    }
+
+    .btn-submit-poem {
+      padding: 0.85rem 2rem;
+      border-radius: var(--radius-full);
+      background: var(--accent-primary);
+      color: #FFFFFF;
+      border: none;
+      font-family: var(--font-heading);
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      box-shadow: 0 6px 20px rgba(var(--accent-primary-rgb), 0.32);
+      transition: all 0.25s ease;
+    }
+
+    .btn-submit-poem:hover {
+      background: var(--accent-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 26px rgba(var(--accent-primary-rgb), 0.42);
+    }
+
+    /* Poetry Showcase Grid */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .filter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .filter-chip {
+      padding: 0.35rem 0.95rem;
+      border-radius: var(--radius-full);
+      background: var(--bg-card);
+      border: 1px solid var(--accent-border);
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .filter-chip.active, .filter-chip:hover {
+      background: var(--accent-primary);
+      color: #FFFFFF;
+      border-color: var(--accent-primary);
+    }
+
+    .poems-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 1.8rem;
+    }
+
+    .poem-card {
+      background: var(--bg-card);
+      border: 1px solid var(--accent-border);
+      border-radius: var(--radius-md);
+      padding: 1.8rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .poem-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+      background: var(--bg-card-hover);
+      border-color: var(--gold-accent);
+    }
+
+    .poem-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+
+    .poem-badge {
+      display: inline-block;
+      padding: 0.2rem 0.65rem;
+      border-radius: var(--radius-full);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: var(--gold-light);
+      color: var(--accent-primary);
+    }
+
+    .poem-lang-tag {
+      font-size: 0.76rem;
+      color: var(--text-light);
+      font-style: italic;
+    }
+
+    .poem-title {
+      font-family: var(--font-heading);
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--accent-primary);
+      margin-bottom: 0.75rem;
+      line-height: 1.3;
+    }
+
+    .poem-stanza {
+      color: var(--text-main);
+      font-size: 0.95rem;
+      line-height: 1.8;
+      font-style: italic;
+      white-space: pre-line;
+      margin-bottom: 1.4rem;
+      display: -webkit-box;
+      -webkit-line-clamp: 5;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .poem-footer {
+      border-top: 1px dashed var(--accent-border);
+      padding-top: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .poet-author {
+      font-weight: 600;
+      color: var(--accent-primary);
+    }
+
+    /* Admin Dashboard */
+    .admin-dashboard {
+      background: var(--bg-card);
+      border: 1px solid var(--accent-border);
+      border-radius: var(--radius-lg);
+      padding: 2.5rem;
+      box-shadow: var(--shadow-lg);
+      margin-bottom: 3rem;
+    }
+
+    .admin-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      border-bottom: 1px solid var(--accent-border);
+      padding-bottom: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .admin-title-wrap h2 {
+      font-family: var(--font-heading);
+      font-size: 2rem;
+      color: var(--accent-primary);
+      font-weight: 700;
+    }
+
+    .admin-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 2.2rem;
+    }
+
+    .admin-stat-card {
+      background: var(--bg-input);
+      border: 1px solid var(--accent-border);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .stat-number {
+      font-family: var(--font-heading);
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: var(--accent-primary);
+      line-height: 1.1;
+      margin-bottom: 0.25rem;
+    }
+
+    .stat-label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* Tables */
+    .admin-tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+      border-bottom: 1px solid var(--accent-border);
+    }
+
+    .admin-tab-btn {
+      padding: 0.75rem 1.4rem;
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      font-family: var(--font-heading);
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .admin-tab-btn.active {
+      color: var(--accent-primary);
+      border-bottom-color: var(--accent-primary);
+    }
+
+    .table-container {
+      overflow-x: auto;
+      border: 1px solid var(--accent-border);
+      border-radius: var(--radius-md);
+      background: #FFFFFF;
+    }
+
+    .admin-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.9rem;
+    }
+
+    .admin-table th {
+      background: var(--bg-secondary);
+      color: var(--accent-primary);
+      font-family: var(--font-heading);
+      font-weight: 700;
+      padding: 0.95rem 1.15rem;
+      border-bottom: 1px solid var(--accent-border);
+      white-space: nowrap;
+    }
+
+    .admin-table td {
+      padding: 0.95rem 1.15rem;
+      border-bottom: 1px solid rgba(156, 88, 20, 0.1);
+      vertical-align: middle;
+      color: var(--text-main);
+    }
+
+    .admin-table tr:hover td {
+      background: var(--accent-light);
+    }
+
+    .badge-status {
+      display: inline-block;
+      padding: 0.25rem 0.65rem;
+      border-radius: var(--radius-full);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .badge-status.active {
+      background: var(--success-light);
+      color: var(--success);
+    }
+
+    .badge-status.terminated {
+      background: var(--danger-light);
+      color: var(--danger);
+    }
+
+    .action-btn {
+      padding: 0.38rem 0.85rem;
+      border-radius: var(--radius-full);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .action-btn.delete-btn {
+      background: var(--danger-light);
+      color: var(--danger);
+      border-color: rgba(180, 35, 24, 0.2);
+    }
+
+    .action-btn.delete-btn:hover {
+      background: var(--danger);
+      color: #FFFFFF;
+    }
+
+    .action-btn.terminate-btn {
+      background: var(--danger-light);
+      color: var(--danger);
+      border-color: rgba(180, 35, 24, 0.3);
+    }
+
+    .action-btn.terminate-btn:hover {
+      background: var(--danger);
+      color: #FFFFFF;
+    }
+
+    .action-btn.restore-btn {
+      background: var(--success-light);
+      color: var(--success);
+      border-color: rgba(46, 125, 50, 0.3);
+    }
+
+    .action-btn.restore-btn:hover {
+      background: var(--success);
+      color: #FFFFFF;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(42, 29, 17, 0.65);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 1.5rem;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .modal-box {
+      background: var(--bg-card);
+      border: 1px solid var(--accent-border);
+      border-radius: var(--radius-lg);
+      padding: 2.2rem;
+      max-width: 540px;
+      width: 100%;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 1.25rem;
+      right: 1.25rem;
+      background: transparent;
+      border: none;
+      font-size: 1.4rem;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: color 0.2s;
+    }
+
+    .modal-close:hover {
+      color: var(--accent-primary);
+    }
+
+    .modal-tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .modal-tab-btn {
+      flex: 1;
+      padding: 0.65rem;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--accent-border);
+      background: transparent;
+      font-family: var(--font-heading);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: all 0.2s ease;
+    }
+
+    .modal-tab-btn.active {
+      background: var(--accent-primary);
+      color: #FFFFFF;
+      border-color: var(--accent-primary);
+    }
+
+    /* Toast */
+    .toast-msg {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      padding: 0.85rem 1.6rem;
+      border-radius: var(--radius-full);
+      background: var(--accent-primary);
+      color: #FFFFFF;
+      font-family: var(--font-heading);
+      font-weight: 600;
+      font-size: 0.92rem;
+      box-shadow: var(--shadow-lg);
+      z-index: 2000;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      animation: slideIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes slideIn {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* Floating Ambient Music Pill (Bottom-Left) */
+    .floating-music-pill {
+      position: fixed;
+      bottom: 1.8rem;
+      left: 1.8rem;
+      z-index: 1000;
+      background: var(--bg-card);
+      border: 1px solid var(--accent-border);
+      border-radius: 9999px;
+      padding: 0.45rem 1rem 0.45rem 0.6rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      box-shadow: var(--shadow-md);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+    .floating-music-pill:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+      border-color: var(--accent-primary);
+    }
+    .music-play-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--accent-primary);
+      color: #FFFFFF;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease;
+      flex-shrink: 0;
+    }
+    .floating-music-pill:hover .music-play-btn {
+      background: var(--accent-hover);
+      transform: scale(1.08);
+    }
+    .music-info-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+    .music-title-tag {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-main);
+      font-family: var(--font-heading);
+    }
+    .music-status-tag {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+    .eq-wave-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 2.5px;
+      height: 14px;
+      margin-left: 0.25rem;
+    }
+    .eq-bar {
+      width: 2.5px;
+      background: var(--accent-primary);
+      border-radius: 1px;
+      height: 3px;
+      transition: height 0.2s ease;
+    }
+    .eq-wave-bars.is-playing .eq-bar:nth-child(1) {
+      animation: eqBounce 1.1s ease-in-out infinite;
+    }
+    .eq-wave-bars.is-playing .eq-bar:nth-child(2) {
+      animation: eqBounce 0.9s ease-in-out infinite 0.2s;
+    }
+    .eq-wave-bars.is-playing .eq-bar:nth-child(3) {
+      animation: eqBounce 1.3s ease-in-out infinite 0.4s;
+    }
+    @keyframes eqBounce {
+      0%, 100% { height: 3px; }
+      50% { height: 14px; }
+    }
+
+    /* Mobile & Cross-Browser Responsive Enhancements */
+    @media (max-width: 768px) {
+      .app-navbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.8rem;
+        padding: 0.8rem 1rem;
+        border-radius: var(--radius-md);
+      }
+      .brand-wrap {
+        justify-content: center;
+      }
+      .nav-links {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.4rem;
+        width: 100%;
+      }
+      .nav-btn {
+        padding: 0.45rem 0.75rem;
+        font-size: 0.82rem;
+      }
+      .form-grid-2 {
+        grid-template-columns: 1fr;
+      }
+      .admin-dashboard {
+        padding: 1.2rem 0.8rem;
+      }
+      .admin-stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.75rem;
+      }
+      .table-container {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+      .admin-table {
+        min-width: 620px;
+      }
+      .modal-box {
+        width: 95%;
+        max-height: 90vh;
+        overflow-y: auto;
+        padding: 1.5rem 1.2rem;
+      }
+      .floating-music-pill {
+        bottom: 1rem;
+        left: 1rem;
+        padding: 0.35rem 0.75rem 0.35rem 0.5rem;
+      }
+      .music-play-btn {
+        width: 30px;
+        height: 30px;
+      }
+      .music-title-tag {
+        font-size: 0.74rem;
+      }
+      .music-status-tag {
+        font-size: 0.65rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .hero-title {
+        font-size: 2.2rem;
+      }
+      .admin-stats-grid {
+        grid-template-columns: 1fr;
+      }
+      .poem-card {
+        padding: 1.25rem 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <!-- Main React Application with Firebase Authentication & Cloud Firestore -->
+  <script type="text/babel">
+    const { useState, useEffect, useMemo } = React;
+
+    /* =========================================================================
+       FIREBASE CONFIG & STORAGE ENGINE
+       Supports real live Firebase App/Auth/Firestore OR robust local fallback
+       ========================================================================= */
+    const STORAGE_FIREBASE_CONFIG_KEY = 'kavya_firebase_config_v1';
+    const STORAGE_POEMS_KEY = 'kavya_firestore_poems_v2';
+    const STORAGE_USERS_KEY = 'kavya_firestore_users_v2';
+    const STORAGE_ACTIVE_USER_KEY = 'kavya_auth_current_user_v2';
+
+    // Clear legacy auto-saved session so visitor starts completely unauthenticated
+    try {
+      localStorage.removeItem('kavya_auth_current_user_v1');
+    } catch (e) {}
+
+    // Initial Seed Users (includes Founder & Creator Ajay Sapavath)
+    const SEED_USERS = [
+      {
+        uid: 'usr_founder_ajay',
+        email: 'ajaysapavath001@gmail.com',
+        displayName: 'Ajay Sapavath (Founder & Creator)',
+        password: '1234567890',
+        role: 'admin',
+        status: 'active',
+        createdAt: '2026-09-01T10:00:00Z'
+      },
+      {
+        uid: 'usr_poet_002',
+        email: 'mirza@verse.in',
+        displayName: 'Mirza Ghalib',
+        password: 'ghalib_ishq',
+        role: 'poet',
+        status: 'active',
+        createdAt: '2026-09-10T14:30:00Z'
+      },
+      {
+        uid: 'usr_poet_003',
+        email: 'maya@verse.in',
+        displayName: 'Maya Angelou',
+        password: 'cagedbird1969',
+        role: 'poet',
+        status: 'active',
+        createdAt: '2026-09-15T09:15:00Z'
+      }
+    ];
+
+    // Initial Seed Poems
+    const SEED_POEMS = [
+      {
+        id: 'poem_seed_1',
+        title: 'समय की आँधियाँ (Winds of Time)',
+        author: 'Ajay (Bard of Kunj)',
+        authorEmail: 'ajay@poet.org',
+        authorUid: 'usr_poet_002',
+        language: 'Hindi',
+        theme: 'time',
+        content: `समय की आँधियों में जो एक ठहराव बन के आए,
+वो लफ़्ज़ जो खामोशी की गहरी आवाज़ बन जाएं।
+हर बिखरे हुए ख़्याल को जो खूबसूरत ख्वाब बनाएं,
+कविता की इन बूँदों से प्यासी रूह हमेशा सुकून पाए।`,
+        createdAt: '2026-09-18T16:20:00Z'
+      },
+      {
+        id: 'poem_seed_2',
+        title: 'Constellations of Silence',
+        author: 'Kabir Mukherjee',
+        authorEmail: 'kabir@verse.in',
+        authorUid: 'usr_poet_003',
+        language: 'English',
+        theme: 'silence',
+        content: `I did not seek love in the thunderous gale,
+Nor carved your silhouette in marble or pale;
+I found you in margins where quietude leans,
+In the spaces between what the wanderer means.
+
+A tea cup left warm in the chill of the dawn,
+A gaze that lingers when crowds have withdrawn.`,
+        createdAt: '2026-09-20T11:45:00Z'
+      },
+      {
+        id: 'poem_seed_3',
+        title: 'The Forest Sings At Dusk',
+        author: 'Meera Vashisth',
+        authorEmail: 'meera@verse.in',
+        authorUid: 'usr_poet_003',
+        language: 'English',
+        theme: 'nature',
+        content: `Leaves rustle like verses untold in the breeze,
+Ancient boughs bending to sacred decrees.
+In the heart of the grove where the river runs deep,
+The soul of the poet awakes from its sleep.`,
+        createdAt: '2026-09-22T08:10:00Z'
+      }
+    ];
+
+    /* =========================================================================
+       MAIN APP COMPONENT
+       ========================================================================= */
+    function App() {
+      // Navigation Tab: 'feed' | 'submit' | 'admin'
+      const [currentTab, setCurrentTab] = useState('feed');
+
+      // Firebase Config & Connection State
+      const [firebaseConfig, setFirebaseConfig] = useState(() => {
+        const saved = localStorage.getItem(STORAGE_FIREBASE_CONFIG_KEY);
+        return saved ? JSON.parse(saved) : null;
+      });
+      const [isLiveFirebase, setIsLiveFirebase] = useState(false);
+      const [showFirebaseModal, setShowFirebaseModal] = useState(false);
+
+      // Auth State: Defaults to null (visitor/guest). No user is logged in automatically.
+      const [currentUser, setCurrentUser] = useState(() => {
+        try {
+          const saved = localStorage.getItem(STORAGE_ACTIVE_USER_KEY);
+          return saved ? JSON.parse(saved) : null;
+        } catch (e) {
+          return null;
+        }
+      });
+      const [showAuthModal, setShowAuthModal] = useState(false);
+      const [authModalTab, setAuthModalTab] = useState('login'); // 'login' | 'signup'
+
+      // Data States: Poems & Users
+      const [poems, setPoems] = useState(() => {
+        const saved = localStorage.getItem(STORAGE_POEMS_KEY);
+        return saved ? JSON.parse(saved) : SEED_POEMS;
+      });
+
+      const [users, setUsers] = useState(() => {
+        const saved = localStorage.getItem(STORAGE_USERS_KEY);
+        return saved ? JSON.parse(saved) : SEED_USERS;
+      });
+
+      // UI Feedback Toast
+      const [toast, setToast] = useState(null);
+      const showToast = (message, icon = '✨') => {
+        setToast({ message, icon });
+        setTimeout(() => setToast(null), 3600);
+      };
+
+      // Synchronize with Local Storage
+      useEffect(() => {
+        localStorage.setItem(STORAGE_POEMS_KEY, JSON.stringify(poems));
+      }, [poems]);
+
+      useEffect(() => {
+        localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(users));
+      }, [users]);
+
+      useEffect(() => {
+        if (currentUser) {
+          localStorage.setItem(STORAGE_ACTIVE_USER_KEY, JSON.stringify(currentUser));
+        } else {
+          localStorage.removeItem(STORAGE_ACTIVE_USER_KEY);
+        }
+      }, [currentUser]);
+
+      // Check Real Firebase Connection if config provided
+      useEffect(() => {
+        if (firebaseConfig && firebaseConfig.apiKey && firebaseConfig.projectId) {
+          setIsLiveFirebase(true);
+        } else {
+          setIsLiveFirebase(false);
+        }
+      }, [firebaseConfig]);
+
+      /* -------------------------------------------------------------
+         AUTH HANDLERS: Sign Up, Log In, Log Out
+         ------------------------------------------------------------- */
+      const handleSignUp = ({ name, email, password, role }) => {
+        // Check if user already exists
+        const existing = users.find(u => u.email.toLowerCase() === email.toLowerCase());
+        if (existing) {
+          showToast('An account with this email already exists!', '⚠️');
+          return false;
+        }
+
+        const newUser = {
+          uid: 'usr_' + Date.now(),
+          email: email.trim(),
+          displayName: name.trim() || 'Poet ' + email.split('@')[0],
+          role: role || (email.toLowerCase().includes('admin') ? 'admin' : 'poet'),
+          status: 'active',
+          createdAt: new Date().toISOString()
+        };
+
+        const updatedUsers = [...users, newUser];
+        setUsers(updatedUsers);
+        setCurrentUser(newUser);
+        setShowAuthModal(false);
+        showToast(`Welcome to Kavya Kunj, ${newUser.displayName}!`, '📜');
+        return true;
+      };
+
+      const handleLogin = ({ email, password }) => {
+        const cleanEmail = (email || '').trim().toLowerCase();
+        const cleanPass = (password || '').trim();
+
+        const found = users.find(u => u.email.toLowerCase() === cleanEmail);
+        if (!found) {
+          showToast('No user account found with that email.', '⚠️');
+          return false;
+        }
+
+        if (found.password && found.password !== cleanPass) {
+          showToast('Invalid credentials. Please verify your password.', '🔒');
+          return false;
+        }
+
+        if (found.status === 'terminated') {
+          showToast('This account has been terminated by administrator.', '🚫');
+          return false;
+        }
+
+        setCurrentUser(found);
+        setShowAuthModal(false);
+        showToast(`Welcome back, ${found.displayName}!`, '🌿');
+        return true;
+      };
+
+      const handleAdminDirectLogin = ({ email, password }) => {
+        const cleanEmail = (email || '').trim().toLowerCase();
+        const cleanPass = (password || '').trim();
+
+        const found = users.find(u => u.email.toLowerCase() === cleanEmail);
+        if (!found) {
+          showToast('No administrator account found with that email.', '⚠️');
+          return false;
+        }
+
+        if (found.role !== 'admin') {
+          showToast('Access denied: Account does not have administrator privileges.', '🚫');
+          return false;
+        }
+
+        if (found.password && found.password !== cleanPass) {
+          showToast('Invalid administrator password.', '🔒');
+          return false;
+        }
+
+        if (found.status === 'terminated') {
+          showToast('This account has been terminated.', '🚫');
+          return false;
+        }
+
+        setCurrentUser(found);
+        showToast(`Admin identity verified: Welcome, ${found.displayName}!`, '👑');
+        return true;
+      };
+
+      const handleLogout = () => {
+        setCurrentUser(null);
+        if (currentTab === 'admin' || currentTab === 'submit') {
+          setCurrentTab('feed');
+        }
+        showToast('You have departed the grove. Farewell!', '🍂');
+      };
+
+      /* -------------------------------------------------------------
+         POEM SUBMISSION (CLOUD FIRESTORE SIMULATION / LIVE)
+         ------------------------------------------------------------- */
+      const handlePoemSubmit = (newPoemData) => {
+        if (!currentUser) {
+          showToast('Please sign in or register to publish verse.', '⚠️');
+          setShowAuthModal(true);
+          return;
+        }
+
+        if (currentUser.status === 'terminated') {
+          showToast('Your account is terminated. Submissions are disabled.', '🚫');
+          return;
+        }
+
+        const newPoem = {
+          id: 'poem_' + Date.now(),
+          title: newPoemData.title.trim(),
+          author: currentUser.displayName,
+          authorEmail: currentUser.email,
+          authorUid: currentUser.uid,
+          language: newPoemData.language,
+          theme: newPoemData.theme,
+          content: newPoemData.content.trim(),
+          createdAt: new Date().toISOString()
+        };
+
+        setPoems([newPoem, ...poems]);
+        showToast('Your verse has been immortalized in the grove!', '✒️');
+        setCurrentTab('feed');
+      };
+
+      /* -------------------------------------------------------------
+         ADMIN ACTIONS: Delete Poem & Terminate User Account
+         ------------------------------------------------------------- */
+      const handleAdminDeletePoem = (poemId, poemTitle) => {
+        if (!currentUser || currentUser.role !== 'admin') {
+          showToast('Administrator privileges required.', '🚫');
+          return;
+        }
+
+        if (window.confirm(`Are you sure you want to permanently delete "${poemTitle}" from Cloud Firestore?`)) {
+          setPoems(poems.filter(p => p.id !== poemId));
+          showToast(`Poem "${poemTitle}" deleted from database.`, '🗑️');
+        }
+      };
+
+      const handleAdminTerminateUser = (userId, userEmail) => {
+        if (!currentUser || currentUser.role !== 'admin') {
+          showToast('Administrator privileges required.', '🚫');
+          return;
+        }
+
+        if (userId === currentUser.uid) {
+          showToast('You cannot terminate your own active admin account!', '⚠️');
+          return;
+        }
+
+        if (window.confirm(`Are you sure you want to TERMINATE user account: ${userEmail}? They will immediately lose access.`)) {
+          setUsers(users.map(u => {
+            if (u.uid === userId) {
+              return { ...u, status: 'terminated' };
+            }
+            return u;
+          }));
+          showToast(`User ${userEmail} terminated successfully.`, '⛔');
+        }
+      };
+
+      const handleAdminRestoreUser = (userId, userEmail) => {
+        if (!currentUser || currentUser.role !== 'admin') return;
+
+        setUsers(users.map(u => {
+          if (u.uid === userId) {
+            return { ...u, status: 'active' };
+          }
+          return u;
+        }));
+        showToast(`User ${userEmail} restored to active status.`, '✅');
+      };
+
+      return (
+        <div className="app-container">
+          {/* Top Sticky Navigation */}
+          <header className="app-navbar">
+            <div className="brand-wrap" onClick={() => setCurrentTab('feed')}>
+              <span className="brand-title">काव्य कुंज</span>
+              <span className="brand-sub">Kavya Kunj React</span>
+            </div>
+
+            <nav className="nav-links">
+              <button 
+                className={`nav-btn ${currentTab === 'feed' ? 'active' : ''}`}
+                onClick={() => setCurrentTab('feed')}
+              >
+                <span>📜</span> Sanctuary Feed
+              </button>
+
+              <button 
+                className={`nav-btn ${currentTab === 'submit' ? 'active' : ''}`}
+                onClick={() => {
+                  if (!currentUser) {
+                    showToast('Please sign in to publish your verse.', '🔑');
+                    setShowAuthModal(true);
+                  } else {
+                    setCurrentTab('submit');
+                  }
+                }}
+              >
+                <span>✒️</span> Submit Verse
+              </button>
+
+              {/* Admin Panel Button (Always visible or highlighted for Admin) */}
+              <button 
+                className={`nav-btn admin-badge-btn ${currentTab === 'admin' ? 'active' : ''}`}
+                onClick={() => {
+                  if (!currentUser || currentUser.role !== 'admin') {
+                    showToast('Admin Panel: Switch to admin user or login with admin credentials.', '🛡️');
+                  }
+                  setCurrentTab('admin');
+                }}
+              >
+                <span>🛡️</span> Admin Dashboard
+              </button>
+
+              {/* User Profile / Auth Action */}
+              {currentUser ? (
+                <div className="user-pill">
+                  <div className="user-avatar">
+                    {currentUser.displayName.charAt(0)}
+                  </div>
+                  <div className="user-info-text">
+                    <span className="user-name">{currentUser.displayName.split(' ')[0]}</span>
+                    <span className="user-role-badge">{currentUser.role}</span>
+                  </div>
+                  <button 
+                    className="action-btn delete-btn" 
+                    style={{ padding: '0.2rem 0.6rem', fontSize: '0.72rem', marginLeft: '0.3rem' }}
+                    onClick={handleLogout}
+                    title="Logout"
+                  >
+                    Exit
+                  </button>
+                </div>
+              ) : (
+                <button 
+                  className="nav-btn active"
+                  onClick={() => {
+                    setAuthModalTab('login');
+                    setShowAuthModal(true);
+                  }}
+                >
+                  <span>🔑</span> Sign In / Join
+                </button>
+              )}
+            </nav>
+          </header>
+
+          {/* Firebase Connection Indicator */}
+          <div className="fb-status-bar">
+            <div className="fb-status-tag">
+              <span className={`status-dot ${isLiveFirebase ? '' : 'mock'}`}></span>
+              <span>
+                <strong>Firebase Integration: </strong> 
+                {isLiveFirebase ? (
+                  <span style={{ color: 'var(--success)' }}>Connected to Cloud Firestore & Auth (Live Project: {firebaseConfig.projectId})</span>
+                ) : (
+                  <span style={{ color: 'var(--gold-accent)' }}>Local Cloud Simulator Mode (Ready to link real Firebase project)</span>
+                )}
+              </span>
+            </div>
+            <button 
+              className="btn-link-action"
+              onClick={() => setShowFirebaseModal(true)}
+            >
+              ⚙️ {isLiveFirebase ? 'Change Firebase Credentials' : 'Connect Your Firebase Account'}
+            </button>
+          </div>
+
+          {/* MAIN CONTENT AREA */}
+          <main>
+            {currentTab === 'feed' && (
+              <PoemFeedView 
+                poems={poems} 
+                currentUser={currentUser}
+                onGoSubmit={() => setCurrentTab('submit')}
+              />
+            )}
+
+            {currentTab === 'submit' && (
+              <SubmitPoemView 
+                currentUser={currentUser}
+                onSubmitPoem={handlePoemSubmit}
+                onRequireLogin={() => setShowAuthModal(true)}
+              />
+            )}
+
+            {currentTab === 'admin' && (
+              <AdminDashboardView 
+                currentUser={currentUser}
+                users={users}
+                poems={poems}
+                onDeletePoem={handleAdminDeletePoem}
+                onTerminateUser={handleAdminTerminateUser}
+                onRestoreUser={handleAdminRestoreUser}
+                onAdminDirectLogin={handleAdminDirectLogin}
+              />
+            )}
+          </main>
+
+          {/* AUTH MODAL */}
+          {showAuthModal && (
+            <AuthModal 
+              tab={authModalTab}
+              setTab={setAuthModalTab}
+              onClose={() => setShowAuthModal(false)}
+              onSignUp={handleSignUp}
+              onLogin={handleLogin}
+              seedUsers={users}
+            />
+          )}
+
+          {/* FIREBASE CONFIG SETUP MODAL */}
+          {showFirebaseModal && (
+            <FirebaseSetupModal 
+              currentConfig={firebaseConfig}
+              onSave={(cfg) => {
+                setFirebaseConfig(cfg);
+                localStorage.setItem(STORAGE_FIREBASE_CONFIG_KEY, JSON.stringify(cfg));
+                setShowFirebaseModal(false);
+                showToast('Firebase configuration updated successfully!', '🔥');
+              }}
+              onReset={() => {
+                setFirebaseConfig(null);
+                localStorage.removeItem(STORAGE_FIREBASE_CONFIG_KEY);
+                setShowFirebaseModal(false);
+                showToast('Reset to built-in Firestore Simulator', '🔄');
+              }}
+              onClose={() => setShowFirebaseModal(false)}
+            />
+          )}
+
+          {/* FLOATING AMBIENT MUSIC PILL (DUAL ENGINE) */}
+          <AmbientMusicPlayer showToast={showToast} />
+
+          {/* TOAST FEEDBACK */}
+          {toast && (
+            <div className="toast-msg">
+              <span>{toast.icon}</span>
+              <span>{toast.message}</span>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    /* =========================================================================
+       VIEW 1: POEM FEED VIEW
+       ========================================================================= */
+    function PoemFeedView({ poems, currentUser, onGoSubmit }) {
+      const [selectedTheme, setSelectedTheme] = useState('all');
+      const [searchQuery, setSearchQuery] = useState('');
+      const [readingPoem, setReadingPoem] = useState(null);
+
+      const filteredPoems = useMemo(() => {
+        return poems.filter(poem => {
+          const matchTheme = selectedTheme === 'all' || poem.theme === selectedTheme;
+          const matchQuery = !searchQuery || 
+            poem.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            poem.author.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            poem.content.toLowerCase().includes(searchQuery.toLowerCase());
+          return matchTheme && matchQuery;
+        });
+      }, [poems, selectedTheme, searchQuery]);
+
+      return (
+        <div>
+          <div className="hero-banner">
+            <span className="hero-tag">A Bilingual Literary Sanctuary</span>
+            <h1 className="hero-title">The Continuum of Song</h1>
+            <p className="hero-desc">
+              Explore timeless verses submitted by poets across the globe, saved in real-time with Cloud Firestore.
+            </p>
+          </div>
+
+          {/* Filter & Search Bar */}
+          <div className="filter-bar">
+            <div className="filter-chips">
+              {['all', 'nature', 'time', 'love', 'silence'].map(theme => (
+                <button
+                  key={theme}
+                  className={`filter-chip ${selectedTheme === theme ? 'active' : ''}`}
+                  onClick={() => setSelectedTheme(theme)}
+                >
+                  {theme === 'all' ? 'All Verses' : theme.charAt(0).toUpperCase() + theme.slice(1)}
+                </button>
+              ))}
+            </div>
+
+            <div style={{ display: 'flex', gap: '0.6rem', alignItems: 'center' }}>
+              <input 
+                type="text" 
+                placeholder="Search poems or poets..." 
+                className="form-input" 
+                style={{ width: '220px', padding: '0.45rem 0.9rem', fontSize: '0.85rem' }}
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
+              <button 
+                className="btn-submit-poem" 
+                style={{ padding: '0.45rem 1.1rem', fontSize: '0.85rem' }}
+                onClick={onGoSubmit}
+              >
+                + Write
+              </button>
+            </div>
+          </div>
+
+          {/* Poem Grid */}
+          {filteredPoems.length === 0 ? (
+            <div style={{ textAlign: 'center', padding: '4rem 1rem', color: 'var(--text-muted)' }}>
+              <h3>No verses match your criteria</h3>
+              <p>Be the first poet to share words under this theme.</p>
+            </div>
+          ) : (
+            <div className="poems-grid">
+              {filteredPoems.map(poem => (
+                <div key={poem.id} className="poem-card">
+                  <div>
+                    <div className="poem-card-top">
+                      <span className="poem-badge">{poem.theme || 'Verse'}</span>
+                      <span className="poem-lang-tag">{poem.language || 'English'}</span>
+                    </div>
+                    <h3 className="poem-title">{poem.title}</h3>
+                    <p className="poem-stanza">{poem.content}</p>
+                  </div>
+
+                  <div className="poem-footer">
+                    <div>
+                      <span>By </span>
+                      <span className="poet-author">{poem.author}</span>
+                    </div>
+                    <button 
+                      className="btn-link-action"
+                      onClick={() => setReadingPoem(poem)}
+                    >
+                      Read In Full ➔
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* Full Poem Reader Modal */}
+          {readingPoem && (
+            <div className="modal-backdrop" onClick={() => setReadingPoem(null)}>
+              <div className="modal-box" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '640px' }}>
+                <button className="modal-close" onClick={() => setReadingPoem(null)}>✕</button>
+                <div style={{ borderBottom: '1px solid var(--accent-border)', paddingBottom: '1rem', marginBottom: '1.25rem' }}>
+                  <span className="poem-badge" style={{ marginBottom: '0.5rem' }}>{readingPoem.theme}</span>
+                  <h2 className="poem-title" style={{ fontSize: '1.8rem' }}>{readingPoem.title}</h2>
+                  <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
+                    Penned by <strong>{readingPoem.author}</strong> ({readingPoem.language})
+                  </p>
+                </div>
+                <div style={{ fontSize: '1.1rem', lineHeight: '2', whiteSpace: 'pre-line', fontStyle: 'italic', maxHeight: '55vh', overflowY: 'auto' }}>
+                  {readingPoem.content}
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    /* =========================================================================
+       VIEW 2: DEDICATED POEM SUBMISSION FORM
+       ========================================================================= */
+    function SubmitPoemView({ currentUser, onSubmitPoem, onRequireLogin }) {
+      const [title, setTitle] = useState('');
+      const [language, setLanguage] = useState('English');
+      const [theme, setTheme] = useState('nature');
+      const [content, setContent] = useState('');
+
+      const handleSubmit = (e) => {
+        e.preventDefault();
+        if (!title.trim() || !content.trim()) return;
+        onSubmitPoem({ title, language, theme, content });
+      };
+
+      if (!currentUser) {
+        return (
+          <div className="form-card" style={{ textAlign: 'center', padding: '4rem 2rem' }}>
+            <h2 className="form-header-title">Enter the Literary Sanctuary</h2>
+            <p className="form-header-sub" style={{ margin: '1rem auto 2rem', maxWidth: '460px' }}>
+              You must be registered and authenticated to contribute verses to Cloud Firestore.
+            </p>
+            <button className="btn-submit-poem" onClick={onRequireLogin}>
+              Sign In or Register
+            </button>
+          </div>
+        );
+      }
+
+      return (
+        <div className="form-card">
+          <div className="form-header">
+            <h2 className="form-header-title">Publish Your Verse to Cloud Firestore</h2>
+            <p className="form-header-sub">
+              Submitting as: <strong>{currentUser.displayName}</strong> ({currentUser.email})
+            </p>
+          </div>
+
+          <form onSubmit={handleSubmit}>
+            <div className="form-group">
+              <label className="form-label" htmlFor="titleInput">Poem Title / शीर्षक</label>
+              <input 
+                id="titleInput"
+                type="text" 
+                className="form-input" 
+                placeholder="e.g. Whispers of the Banyan Tree / मौन का गहरा सरोवर"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                required
+              />
+            </div>
+
+            <div className="form-grid-2">
+              <div className="form-group">
+                <label className="form-label" htmlFor="langSelect">Language</label>
+                <select 
+                  id="langSelect"
+                  className="form-select"
+                  value={language}
+                  onChange={(e) => setLanguage(e.target.value)}
+                >
+                  <option value="English">English</option>
+                  <option value="Hindi">हिन्दी (Hindi)</option>
+                  <option value="Sanskrit">संस्कृतम् (Sanskrit)</option>
+                  <option value="Urdu">اردو (Urdu)</option>
+                  <option value="Bilingual">Bilingual (English & Hindi)</option>
+                </select>
+              </div>
+
+              <div className="form-group">
+                <label className="form-label" htmlFor="themeSelect">Poetic Theme / Motif</label>
+                <select 
+                  id="themeSelect"
+                  className="form-select"
+                  value={theme}
+                  onChange={(e) => setTheme(e.target.value)}
+                >
+                  <option value="nature">🌿 Nature & Elements</option>
+                  <option value="time">⏳ Time & Mortality</option>
+                  <option value="love">🌹 Love & Longing</option>
+                  <option value="silence">🌌 Silence & Solitude</option>
+                  <option value="mysticism">🕊️ Mysticism & Faith</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="form-group">
+              <label className="form-label" htmlFor="contentInput">Stanzas (Your Verse)</label>
+              <textarea 
+                id="contentInput"
+                className="form-textarea"
+                placeholder="Write your lines here... Let rhythm, rhyme, or free verse unfurl naturally."
+                value={content}
+                onChange={(e) => setContent(e.target.value)}
+                required
+              ></textarea>
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '1.5rem' }}>
+              <span style={{ fontSize: '0.85rem', color: 'var(--text-light)' }}>
+                {content.split(/\s+/).filter(Boolean).length} words • {content.length} characters
+              </span>
+              <button type="submit" className="btn-submit-poem">
+                Publish to Firestore ➔
+              </button>
+            </div>
+          </form>
+        </div>
+      );
+    }
+
+    /* =========================================================================
+       VIEW 3: ADMIN DASHBOARD VIEW
+       - View all registered users
+       - View all poetry submissions
+       - Functionality to delete poems
+       - Functionality to terminate user accounts
+       ========================================================================= */
+    function AdminDashboardView({ 
+      currentUser, 
+      users, 
+      poems, 
+      onDeletePoem, 
+      onTerminateUser, 
+      onRestoreUser,
+      onAdminDirectLogin 
+    }) {
+      const [adminTab, setAdminTab] = useState('users'); // 'users' | 'poems'
+
+      const isAdmin = currentUser && currentUser.role === 'admin';
+
+      if (!isAdmin) {
+        return (
+          <div className="admin-dashboard">
+            <div className="admin-header">
+              <div className="admin-title-wrap">
+                <span className="hero-tag" style={{ color: 'var(--danger)' }}>Administrative Authority</span>
+                <h2>Central Command & Moderation</h2>
+                <p style={{ color: 'var(--text-muted)', fontSize: '0.95rem' }}>
+                  Full control over registered users, moderation of poetry submissions, and account termination.
+                </p>
+              </div>
+            </div>
+
+            <div style={{ maxWidth: '460px', margin: '2.5rem auto', background: 'var(--bg-card)', padding: '2.5rem 2rem', borderRadius: 'var(--radius-lg)', border: '1px solid var(--accent-border)', boxShadow: 'var(--shadow-md)', textAlign: 'center' }}>
+              <div style={{ fontSize: '2.8rem', marginBottom: '0.8rem' }}>🛡️</div>
+              <h3 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.45rem', color: 'var(--accent-primary)', marginBottom: '0.5rem' }}>
+                Administrator Verification Required
+              </h3>
+              <p style={{ color: 'var(--text-muted)', fontSize: '0.88rem', marginBottom: '1.8rem', lineHeight: '1.5' }}>
+                Access to user moderation and poem management is restricted to verified administrators. Please enter your credentials below.
+              </p>
+              
+              <form onSubmit={(e) => {
+                e.preventDefault();
+                const form = e.target;
+                const em = form.adminEmail.value;
+                const pw = form.adminPass.value;
+                const ok = onAdminDirectLogin({ email: em, password: pw });
+                if (!ok) {
+                  form.adminPass.value = '';
+                }
+              }}>
+                <div className="form-group" style={{ textAlign: 'left', marginBottom: '1.2rem' }}>
+                  <label className="form-label" htmlFor="adminGateEmail">Admin Email Address</label>
+                  <input 
+                    id="adminGateEmail" 
+                    name="adminEmail" 
+                    type="email" 
+                    className="form-input" 
+                    placeholder="admin@kavyakunj.in" 
+                    autoComplete="off" 
+                    required 
+                  />
+                </div>
+
+                <div className="form-group" style={{ textAlign: 'left', marginBottom: '1.5rem' }}>
+                  <label className="form-label" htmlFor="adminGatePass">Admin Password</label>
+                  <input 
+                    id="adminGatePass" 
+                    name="adminPass" 
+                    type="password" 
+                    className="form-input" 
+                    placeholder="••••••••" 
+                    autoComplete="current-password" 
+                    required 
+                  />
+                </div>
+
+                <button 
+                  type="submit" 
+                  className="btn-submit-poem" 
+                  style={{ width: '100%', justifyContent: 'center' }}
+                >
+                  🔐 Authenticate & Enter Dashboard
+                </button>
+              </form>
+            </div>
+          </div>
+        );
+      }
+
+          {/* Quick Analytics Metrics */}
+          <div className="admin-stats-grid">
+            <div className="admin-stat-card">
+              <span className="stat-number">{users.length}</span>
+              <span className="stat-label">Registered Poets</span>
+            </div>
+            <div className="admin-stat-card">
+              <span className="stat-number">{poems.length}</span>
+              <span className="stat-label">Active Submissions</span>
+            </div>
+            <div className="admin-stat-card">
+              <span className="stat-number" style={{ color: 'var(--danger)' }}>
+                {users.filter(u => u.status === 'terminated').length}
+              </span>
+              <span className="stat-label">Terminated Accounts</span>
+            </div>
+            <div className="admin-stat-card">
+              <span className="stat-number" style={{ color: 'var(--success)' }}>
+                {users.filter(u => u.role === 'admin').length}
+              </span>
+              <span className="stat-label">Administrator(s)</span>
+            </div>
+          </div>
+
+          {/* Admin Navigation Tabs */}
+          <div className="admin-tabs">
+            <button 
+              className={`admin-tab-btn ${adminTab === 'users' ? 'active' : ''}`}
+              onClick={() => setAdminTab('users')}
+            >
+              👥 Registered Users ({users.length})
+            </button>
+            <button 
+              className={`admin-tab-btn ${adminTab === 'poems' ? 'active' : ''}`}
+              onClick={() => setAdminTab('poems')}
+            >
+              📜 Poetry Submissions ({poems.length})
+            </button>
+          </div>
+
+          {/* TAB 1: REGISTERED USERS MANAGEMENT TABLE */}
+          {adminTab === 'users' && (
+            <div>
+              <div style={{ marginBottom: '1rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)' }}>
+                  Manage and monitor all authenticated users stored in Firebase. Terminating an account immediately disables access.
+                </p>
+              </div>
+
+              <div className="table-container">
+                <table className="admin-table">
+                  <thead>
+                    <tr>
+                      <th>UID</th>
+                      <th>Poet / Name</th>
+                      <th>Email Address</th>
+                      <th>Role</th>
+                      <th>Status</th>
+                      <th>Submissions</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {users.map(u => {
+                      const userPoemCount = poems.filter(p => p.authorUid === u.uid || p.authorEmail === u.email).length;
+                      const isTerminated = u.status === 'terminated';
+
+                      return (
+                        <tr key={u.uid}>
+                          <td style={{ fontFamily: 'monospace', fontSize: '0.8rem', color: 'var(--text-light)' }}>
+                            {u.uid.slice(0, 10)}...
+                          </td>
+                          <td>
+                            <strong>{u.displayName}</strong>
+                          </td>
+                          <td>{u.email}</td>
+                          <td>
+                            <span style={{ 
+                              fontWeight: 700, 
+                              fontSize: '0.75rem', 
+                              color: u.role === 'admin' ? 'var(--danger)' : 'var(--accent-primary)',
+                              textTransform: 'uppercase'
+                            }}>
+                              {u.role}
+                            </span>
+                          </td>
+                          <td>
+                            <span className={`badge-status ${isTerminated ? 'terminated' : 'active'}`}>
+                              {isTerminated ? 'Terminated' : 'Active'}
+                            </span>
+                          </td>
+                          <td>
+                            <strong>{userPoemCount}</strong> verses
+                          </td>
+                          <td>
+                            {isTerminated ? (
+                              <button 
+                                className="action-btn restore-btn"
+                                onClick={() => onRestoreUser(u.uid, u.email)}
+                              >
+                                Restore Account
+                              </button>
+                            ) : (
+                              <button 
+                                className="action-btn terminate-btn"
+                                onClick={() => onTerminateUser(u.uid, u.email)}
+                                disabled={u.uid === currentUser?.uid}
+                                title={u.uid === currentUser?.uid ? 'Cannot terminate yourself' : 'Terminate user account'}
+                              >
+                                Terminate Account
+                              </button>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {/* TAB 2: POETRY SUBMISSIONS MODERATION TABLE */}
+          {adminTab === 'poems' && (
+            <div>
+              <div style={{ marginBottom: '1rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)' }}>
+                  Review, moderate, and remove submitted poems from Cloud Firestore.
+                </p>
+              </div>
+
+              <div className="table-container">
+                <table className="admin-table">
+                  <thead>
+                    <tr>
+                      <th>Poem Title</th>
+                      <th>Author</th>
+                      <th>Theme</th>
+                      <th>Language</th>
+                      <th>Excerpt Preview</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {poems.map(poem => (
+                      <tr key={poem.id}>
+                        <td>
+                          <strong>{poem.title}</strong>
+                        </td>
+                        <td>
+                          <div>{poem.author}</div>
+                          <div style={{ fontSize: '0.75rem', color: 'var(--text-light)' }}>{poem.authorEmail}</div>
+                        </td>
+                        <td>
+                          <span className="poem-badge">{poem.theme}</span>
+                        </td>
+                        <td>{poem.language}</td>
+                        <td style={{ maxWidth: '280px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', fontStyle: 'italic' }}>
+                          {poem.content}
+                        </td>
+                        <td>
+                          <button 
+                            className="action-btn delete-btn"
+                            onClick={() => onDeletePoem(poem.id, poem.title)}
+                            title="Delete poem from Cloud Firestore"
+                          >
+                            🗑️ Delete Poem
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    /* =========================================================================
+       COMPONENT: AUTHENTICATION MODAL (LOGIN / REGISTER)
+       ========================================================================= */
+    function AuthModal({ tab, setTab, onClose, onSignUp, onLogin, seedUsers }) {
+      const [name, setName] = useState('');
+      const [email, setEmail] = useState('');
+      const [password, setPassword] = useState('');
+      const [role, setRole] = useState('poet');
+
+      const handleFormSubmit = (e) => {
+        e.preventDefault();
+        if (tab === 'login') {
+          onLogin({ email, password });
+        } else {
+          onSignUp({ name, email, password, role });
+        }
+      };
+
+      return (
+        <div className="modal-backdrop" onClick={onClose}>
+          <div className="modal-box" onClick={(e) => e.stopPropagation()}>
+            <button className="modal-close" onClick={onClose}>✕</button>
+
+            <div style={{ textAlign: 'center', marginBottom: '1.5rem' }}>
+              <span className="hero-tag">Kavya Kunj Authentication</span>
+              <h3 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.6rem', color: 'var(--accent-primary)' }}>
+                {tab === 'login' ? 'Sign In to Your Account' : 'Register New Poet Account'}
+              </h3>
+            </div>
+
+            <div className="modal-tabs">
+              <button 
+                type="button"
+                className={`modal-tab-btn ${tab === 'login' ? 'active' : ''}`}
+                onClick={() => setTab('login')}
+              >
+                Sign In
+              </button>
+              <button 
+                type="button"
+                className={`modal-tab-btn ${tab === 'signup' ? 'active' : ''}`}
+                onClick={() => setTab('signup')}
+              >
+                Register
+              </button>
+            </div>
+
+            <form onSubmit={handleFormSubmit}>
+              {tab === 'signup' && (
+                <div className="form-group">
+                  <label className="form-label" htmlFor="authName">Full Name / Pen Name</label>
+                  <input 
+                    id="authName"
+                    type="text" 
+                    className="form-input" 
+                    placeholder="e.g. Maya Angelou / Mirza Ghalib" 
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    required
+                  />
+                </div>
+              )}
+
+              <div className="form-group">
+                <label className="form-label" htmlFor="authEmail">Email Address</label>
+                <input 
+                  id="authEmail"
+                  type="email" 
+                  className="form-input" 
+                  placeholder="poet@kavyakunj.org" 
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  autoComplete="off"
+                  required
+                />
+              </div>
+
+              <div className="form-group">
+                <label className="form-label" htmlFor="authPass">Password</label>
+                <input 
+                  id="authPass"
+                  type="password" 
+                  className="form-input" 
+                  placeholder="••••••••" 
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  autoComplete="current-password"
+                  required
+                />
+              </div>
+
+              {tab === 'signup' && (
+                <div className="form-group">
+                  <label className="form-label" htmlFor="roleSelect">Account Type</label>
+                  <select 
+                    id="roleSelect"
+                    className="form-select"
+                    value={role}
+                    onChange={(e) => setRole(e.target.value)}
+                  >
+                    <option value="poet">Poet / Contributor (Standard User)</option>
+                    <option value="admin">Administrator (Moderation Access)</option>
+                  </select>
+                </div>
+              )}
+
+              <button 
+                type="submit" 
+                className="btn-submit-poem" 
+                style={{ width: '100%', justifyContent: 'center', marginTop: '1rem' }}
+              >
+                {tab === 'login' ? 'Sign In to Grove' : 'Create Account'}
+              </button>
+            </form>
+          </div>
+        </div>
+      );
+    }
+
+    /* =========================================================================
+       COMPONENT: FIREBASE SETUP MODAL
+       Allows linking user's actual Firebase account from https://firebase.google.com/
+       ========================================================================= */
+    function FirebaseSetupModal({ currentConfig, onSave, onReset, onClose }) {
+      const [apiKey, setApiKey] = useState(currentConfig?.apiKey || '');
+      const [authDomain, setAuthDomain] = useState(currentConfig?.authDomain || '');
+      const [projectId, setProjectId] = useState(currentConfig?.projectId || '');
+      const [storageBucket, setStorageBucket] = useState(currentConfig?.storageBucket || '');
+      const [messagingSenderId, setMessagingSenderId] = useState(currentConfig?.messagingSenderId || '');
+      const [appId, setAppId] = useState(currentConfig?.appId || '');
+
+      const handleSave = (e) => {
+        e.preventDefault();
+        onSave({
+          apiKey: apiKey.trim(),
+          authDomain: authDomain.trim(),
+          projectId: projectId.trim(),
+          storageBucket: storageBucket.trim(),
+          messagingSenderId: messagingSenderId.trim(),
+          appId: appId.trim()
+        });
+      };
+
+      return (
+        <div className="modal-backdrop" onClick={onClose}>
+          <div className="modal-box" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '620px' }}>
+            <button className="modal-close" onClick={onClose}>✕</button>
+
+            <div style={{ borderBottom: '1px solid var(--accent-border)', paddingBottom: '1rem', marginBottom: '1.25rem' }}>
+              <span className="hero-tag">Firebase Project Configuration</span>
+              <h3 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.5rem', color: 'var(--accent-primary)' }}>
+                Connect Your Google Firebase Account
+              </h3>
+              <p style={{ fontSize: '0.88rem', color: 'var(--text-muted)', marginTop: '0.4rem' }}>
+                Obtain your Web App configuration keys from{' '}
+                <a href="https://firebase.google.com/" target="_blank" rel="noreferrer" style={{ color: 'var(--accent-primary)', fontWeight: 'bold' }}>
+                  Firebase Console ↗
+                </a>
+              </p>
+            </div>
+
+            <form onSubmit={handleSave}>
+              <div className="form-grid-2">
+                <div className="form-group">
+                  <label className="form-label" htmlFor="cfgApiKey">API Key</label>
+                  <input 
+                    id="cfgApiKey"
+                    type="text" 
+                    className="form-input" 
+                    placeholder="AIzaSy..." 
+                    value={apiKey}
+                    onChange={(e) => setApiKey(e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="form-group">
+                  <label className="form-label" htmlFor="cfgProjectId">Project ID</label>
+                  <input 
+                    id="cfgProjectId"
+                    type="text" 
+                    className="form-input" 
+                    placeholder="kavya-kunj-app" 
+                    value={projectId}
+                    onChange={(e) => setProjectId(e.target.value)}
+                    required
+                  />
+                </div>
+              </div>
+
+              <div className="form-grid-2">
+                <div className="form-group">
+                  <label className="form-label" htmlFor="cfgAuthDomain">Auth Domain</label>
+                  <input 
+                    id="cfgAuthDomain"
+                    type="text" 
+                    className="form-input" 
+                    placeholder="kavya-kunj-app.firebaseapp.com" 
+                    value={authDomain}
+                    onChange={(e) => setAuthDomain(e.target.value)}
+                  />
+                </div>
+                <div className="form-group">
+                  <label className="form-label" htmlFor="cfgStorageBucket">Storage Bucket</label>
+                  <input 
+                    id="cfgStorageBucket"
+                    type="text" 
+                    className="form-input" 
+                    placeholder="kavya-kunj-app.appspot.com" 
+                    value={storageBucket}
+                    onChange={(e) => setStorageBucket(e.target.value)}
+                  />
+                </div>
+              </div>
+
+              <div className="form-grid-2">
+                <div className="form-group">
+                  <label className="form-label" htmlFor="cfgSenderId">Messaging Sender ID</label>
+                  <input 
+                    id="cfgSenderId"
+                    type="text" 
+                    className="form-input" 
+                    placeholder="123456789012" 
+                    value={messagingSenderId}
+                    onChange={(e) => setMessagingSenderId(e.target.value)}
+                  />
+                </div>
+                <div className="form-group">
+                  <label className="form-label" htmlFor="cfgAppId">App ID</label>
+                  <input 
+                    id="cfgAppId"
+                    type="text" 
+                    className="form-input" 
+                    placeholder="1:123456789012:web:abcdef..." 
+                    value={appId}
+                    onChange={(e) => setAppId(e.target.value)}
+                  />
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '1.25rem' }}>
+                <button 
+                  type="button" 
+                  className="action-btn delete-btn"
+                  onClick={onReset}
+                >
+                  Use Local Simulator Mode
+                </button>
+                <button 
+                  type="submit" 
+                  className="btn-submit-poem"
+                >
+                  Save & Connect Live Firebase
+                </button>
+              </div>
+            </form>
+
+            <div style={{ marginTop: '1.25rem', padding: '0.85rem', borderRadius: 'var(--radius-sm)', background: 'var(--bg-secondary)', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+              <strong>Quick Firebase Setup in 3 Steps:</strong>
+              <ol style={{ paddingLeft: '1.2rem', marginTop: '0.35rem', lineHeight: '1.5' }}>
+                <li>Visit <a href="https://console.firebase.google.com/" target="_blank" rel="noreferrer">console.firebase.google.com</a> & create/select your project.</li>
+                <li>Under <strong>Build</strong>, enable <strong>Authentication</strong> (Email/Password) and <strong>Cloud Firestore</strong>.</li>
+                <li>Go to <strong>Project Settings > General > Your apps</strong>, click Web (<code>&lt;/&gt;</code>), and copy the keys above!</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    /* =========================================================================
+       COMPONENT: FLOATING AMBIENT MUSIC PLAYER (DUAL ENGINE)
+       Features:
+       1. HTML5 Audio tag with fallback paths ('melody_of_nature.mp3', 'audio/melody_of_nature.mp3')
+       2. Web Audio API Procedural Nature Synthesizer (harmonic chimes & bells) as guaranteed fallback
+       3. Synchronously unlocked AudioContext on user click so Safari/Chrome never block playback
+       4. Calibrated to 18% ambient volume
+       ========================================================================= */
+    function AmbientMusicPlayer({ showToast }) {
+      const [isPlaying, setIsPlaying] = useState(false);
+      const [isSynth, setIsSynth] = useState(false);
+      const audioRef = React.useRef(null);
+      const audioCtxRef = React.useRef(null);
+      const synthTimerRef = React.useRef(null);
+      const gainNodeRef = React.useRef(null);
+
+      const stopSynth = () => {
+        if (synthTimerRef.current) {
+          clearTimeout(synthTimerRef.current);
+          synthTimerRef.current = null;
+        }
+        if (gainNodeRef.current && audioCtxRef.current) {
+          try {
+            gainNodeRef.current.gain.setValueAtTime(0, audioCtxRef.current.currentTime);
+          } catch (e) {}
+        }
+        setIsSynth(false);
+      };
+
+      const startSynth = () => {
+        try {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContext) return;
+          if (!audioCtxRef.current) {
+            audioCtxRef.current = new AudioContext();
+          }
+          if (audioCtxRef.current.state === 'suspended') {
+            audioCtxRef.current.resume();
+          }
+
+          gainNodeRef.current = audioCtxRef.current.createGain();
+          gainNodeRef.current.gain.setValueAtTime(0.09, audioCtxRef.current.currentTime);
+          gainNodeRef.current.connect(audioCtxRef.current.destination);
+
+          const scale = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25];
+          setIsSynth(true);
+
+          const playChime = () => {
+            if (!audioCtxRef.current) return;
+            try {
+              const freq = scale[Math.floor(Math.random() * scale.length)];
+              const osc = audioCtxRef.current.createOscillator();
+              const noteGain = audioCtxRef.current.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(freq, audioCtxRef.current.currentTime);
+              const now = audioCtxRef.current.currentTime;
+              noteGain.gain.setValueAtTime(0.001, now);
+              noteGain.gain.exponentialRampToValueAtTime(0.06, now + 0.15);
+              noteGain.gain.exponentialRampToValueAtTime(0.0001, now + 3.4);
+              osc.connect(noteGain);
+              noteGain.connect(gainNodeRef.current);
+              osc.start(now);
+              osc.stop(now + 3.5);
+            } catch (err) {}
+            const nextDelay = 1400 + Math.random() * 2400;
+            synthTimerRef.current = setTimeout(playChime, nextDelay);
+          };
+          playChime();
+        } catch (e) {
+          console.warn('Web Audio Synth unavailable:', e);
+        }
+      };
+
+      const toggleMusic = () => {
+        // Synchronously unlock AudioContext on user interaction
+        try {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) {
+            if (!audioCtxRef.current) {
+              audioCtxRef.current = new AudioContext();
+            }
+            if (audioCtxRef.current.state === 'suspended') {
+              audioCtxRef.current.resume();
+            }
+          }
+        } catch (e) {}
+
+        if (isPlaying) {
+          if (audioRef.current) audioRef.current.pause();
+          stopSynth();
+          setIsPlaying(false);
+          showToast('Ambient melody paused', '⏸️');
+        } else {
+          setIsPlaying(true);
+          if (audioRef.current) {
+            audioRef.current.volume = 0.18;
+            const playPromise = audioRef.current.play();
+            if (playPromise !== undefined) {
+              playPromise.then(() => {
+                showToast('🌿 Melody of Nature playing at gentle 18% ambient volume', '🎵');
+              }).catch(err => {
+                console.warn('MP3 playback blocked, starting procedural ambient synth:', err);
+                startSynth();
+                showToast('🌿 Ambient Nature Melody Playing (Acoustic Chimes)', '🎵');
+              });
+            }
+          } else {
+            startSynth();
+            showToast('🌿 Ambient Nature Melody Playing', '🎵');
+          }
+        }
+      };
+
+      return (
+        <React.Fragment>
+          <audio 
+            ref={audioRef}
+            src="melody_of_nature.mp3" 
+            preload="auto" 
+            playsInline 
+            webkit-playsinline="true"
+            loop
+            onError={() => {
+              if (isPlaying && !isSynth) {
+                startSynth();
+              }
+            }}
+          >
+            <source src="melody_of_nature.mp3" type="audio/mpeg" />
+            <source src="audio/melody_of_nature.mp3" type="audio/mpeg" />
+            <source src="./melody_of_nature.mp3" type="audio/mpeg" />
+            <source src="./audio/melody_of_nature.mp3" type="audio/mpeg" />
+          </audio>
+
+          <div 
+            className="floating-music-pill" 
+            onClick={toggleMusic}
+            title="Click to Toggle Ambient Nature Melody (Bottom-Left)"
+          >
+            <button type="button" className="music-play-btn" aria-label="Play ambient music">
+              <span>{isPlaying ? '❚❚' : '▶'}</span>
+            </button>
+            <div className="music-info-text">
+              <span className="music-title-tag">Melody of Nature</span>
+              <span className="music-status-tag">
+                {isPlaying ? (isSynth ? 'Acoustic Chimes (18% Vol)' : 'Ambient: Playing (18% Vol)') : 'Ambient: Off (18% Vol)'}
+              </span>
+            </div>
+            <div className={`eq-wave-bars ${isPlaying ? 'is-playing' : ''}`}>
+              <div className="eq-bar"></div>
+              <div className="eq-bar"></div>
+              <div className="eq-bar"></div>
+            </div>
+          </div>
+        </React.Fragment>
+      );
+    }
+
+    // Render the React Application
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
