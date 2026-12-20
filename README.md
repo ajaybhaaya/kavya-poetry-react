@@ -49,7 +49,7 @@ A responsive, modern React application built for poetry lovers and literary comm
 No Node.js or npm installation required:
 1. Navigate to:
    ```
-   C:\Users\ajays\.gemini\antigravity-ide\scratch\kavya-poetry-react\
+   <project-folder>\kavya-poetry-react\
    ```
 2. Double-click **`index.html`** or right-click and select **Open with Chrome / Edge**.
 3. The React 18 application loads immediately in your browser with built-in Babel and modular Firebase SDK.
@@ -57,7 +57,7 @@ No Node.js or npm installation required:
 ### Method 2: Standard Vite + React Development (with Node.js)
 If you have Node.js installed on your machine:
 ```bash
-cd C:\Users\ajays\.gemini\antigravity-ide\scratch\kavya-poetry-react
+cd kavya-poetry-react
 npm install
 npm run dev
 ```
