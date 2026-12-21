@@ -1,5 +1,7 @@
 # 🪶 Kavya Poetry Sanctuary (React + Firebase Auth & Cloud Firestore)
 
+**Live Demo:** [https://kavya-kunj-iota.vercel.app/](https://kavya-kunj-iota.vercel.app/)
+
 A responsive, modern React application built for poetry lovers and literary communities, integrated with **Firebase Authentication** and **Cloud Firestore**, complete with a dedicated **Poem Submission Form** and a comprehensive **Admin Moderation Panel**.
 
 ---
@@ -75,7 +77,7 @@ npm run dev
    - Go to **Build > Firestore Database** > Click **Create Database**.
    - Choose a location and select **Start in test mode** (allows read/write during setup).
 5. Register a **Web App**:
-   - In Project Overview, click the **Web icon (`</>`)**.
+   - In Project Overview, click the **Web icon (`</>`**.
    - Give it an App nickname (e.g., `kavya-react-web`).
    - Copy your `firebaseConfig` object:
      ```javascript
