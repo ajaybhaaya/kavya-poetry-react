@@ -77,7 +77,7 @@ npm run dev
    - Go to **Build > Firestore Database** > Click **Create Database**.
    - Choose a location and select **Start in test mode** (allows read/write during setup).
 5. Register a **Web App**:
-   - In Project Overview, click the **Web icon (`</>`**.
+   - In Project Overview, click the **Web icon (`</>`)**.
    - Give it an App nickname (e.g., `kavya-react-web`).
    - Copy your `firebaseConfig` object:
      ```javascript
